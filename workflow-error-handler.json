@@ -1,0 +1,71 @@
+{
+  "name": "Proyecto Final · Manejo de errores",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Workflow de errores\nSe asigna en *Settings → Error workflow* del workflow principal. Si una ejecución falla sin control (por ejemplo, Gmail sigue fallando después de 3 reintentos), avisa por mail al responsable técnico.",
+        "width": 520,
+        "height": 200,
+        "color": 3
+      },
+      "id": "fad9a939-5658-468b-97e3-ba74b92a9215",
+      "name": "Nota · Errores",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -220
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "23be7476-7989-4fee-bc60-cdd72f697e5b",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "soporte-tecnico@tu-dominio.com",
+        "subject": "=[n8n] Falló {{ $json.workflow.name }}",
+        "emailType": "text",
+        "message": "=Falló una ejecución del agente de Taker.\n\nWorkflow: {{ $json.workflow.name }}\nÚltimo nodo ejecutado: {{ $json.execution.lastNodeExecuted }}\nError: {{ $json.execution.error.message }}\nEjecución: {{ $json.execution.url }}\nFecha: {{ $now.toISO() }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "551bf5db-9a38-4d2e-b56d-a0d3a661bc49",
+      "name": "Alertar al responsable",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        260,
+        60
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Alertar al responsable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
